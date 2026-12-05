@@ -31,6 +31,22 @@ xeno_system  : KV 73.39% | Pruned 508/512 pages (99.2%) | FalsePruned=0
 kv_eviction  : FIFO recall 0/10 vs ExpNorm 10/10
 ```
 
+Re-verified on this machine (WSL Ubuntu, gcc 13.3, 2 cores) -- every piece runs:
+
+```
+xeno_rope_kv             : 56.28% | memcmp=OK
+xeno_system              : KV 73.39% | Pruned 508/512 (99.2%) | FalsePruned=0
+features/07              : FIFO_Recall@10=0/10 vs XENO_ExpNorm=10/10
+features/08              : Accessed=200/2048 (9.8%) | PageFaults=200 | memcmp=OK
+xeno_next_89             : #8 same, #9 3DGS Raw=28.00 MB -> 20.44 MB (73.00%) | memcmp=OK
+```
+
+Throughputs vary with load; the ratios, page counts and `memcmp` do not.
+Build notes: `xeno_common.h` comes from the XENO-2765 tree
+(`usecases/part3`), and `features/08` plus `xeno_next_89.c` need `xeno.h`
+(`usecases/part3/external`, copied next to the source for the `../xeno.h`
+include) and `-fopenmp`.
+
 ## Honest limits
 
 - The 99.2% pruning is measured on smooth KV with four injected outlier pages;
